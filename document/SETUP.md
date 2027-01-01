@@ -4,6 +4,8 @@
 
 This guide describes the intended development environment. Exact dependency versions, commands and service names must be finalized when Phase 1 implementation is created. Do not assume the application is already implemented.
 
+Phase 1 adds real Hotel and branding models, signed AI-service authentication, provider adapters and tenant storage boundaries. Live Gemini/Groq credentials remain optional for local tests.
+
 ## 2. Prerequisites
 
 Install and verify:

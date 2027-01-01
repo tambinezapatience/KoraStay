@@ -58,3 +58,11 @@ Support Groq as an additional external AI inference provider alongside Google Ge
 ## Provider routing and tenant data protection
 
 Gemini and Groq are supported providers. Platform administrators control enabled providers and allowed models. Tenant preferences may select only from this allowlist. Before sending data to either provider, enforce tenant/branch authorization, minimize context and redact unnecessary personal data. Fallback must use an approved provider/model compatible with the task and data classification. Review provider terms, retention, regional processing and cross-border transfer obligations before production. Provider logs must not become a cross-tenant content store.
+
+## Implemented Phase 1 provider and storage boundaries
+
+The FastAPI provider router uses shared `ProviderRequest`, `ProviderResponse`, usage and normalized error contracts. Gemini and Groq SDK adapters are isolated in the AI service. Server configuration allowlists provider names and models; tenants cannot submit provider keys or endpoints.
+
+The private S3 boundary is behind `StorageAdapter`. It supports tenant-prefixed keys, private uploads, metadata, bounded presigned downloads and deletion. `InMemoryStorage` provides deterministic tests. Production credentials and endpoints come from environment variables only.
+
+The AI container is denied Redis and PostgreSQL connectivity by Docker network segmentation and receives only explicitly named provider/internal-auth variables. Provider outages do not make readiness fail unless Django is configured as mandatory.

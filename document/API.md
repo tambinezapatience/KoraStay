@@ -91,3 +91,12 @@ Provide tenant-authorized endpoints for reading/updating branding and managing p
 AI endpoints must resolve active tenant and branch from authenticated verified membership. A client may request a context switch only among authorized memberships and branches. Conversation creation, messages, history, memory, agent runs, approvals and tool results must all be tenant/branch scoped. Switching tenants must not reuse prior tenant conversation or memory.
 
 Support Gemini and Groq through server-side provider adapters and routing policy. Tenants may select only platform-approved model options; they cannot supply API keys, arbitrary endpoints or unapproved models.
+
+## Implemented Phase 1 contracts
+
+- Existing NinjaAPI instance serves `/api/v1/`; hotel and branding routes are registered from `tenants.api`.
+- Health routes remain at `/api/v1/health/live` and `/api/v1/health/ready`.
+- Validation and unexpected failures return a stable error envelope with `code`, `message`, `request_id`, and `details`.
+- Responses include `X-Correlation-ID`; malformed incoming values are replaced with a generated ID.
+- FastAPI exposes `/ai/v1/generate` and requires a short-lived signed internal service credential.
+- Internal credentials reject missing, expired, wrong-issuer, wrong-audience and invalid-signature tokens. Verified hotel and branch claims must match request context.

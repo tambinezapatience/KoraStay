@@ -1,14 +1,16 @@
-name: Phase 0 foundation CI
+name: Phase 0 foundation and Phase 1 verification CI
 
 on:
   push:
     branches:
       - main
       - phase-0/backend-foundation
+      - phase-1/**
   pull_request:
     branches:
       - main
       - phase-0/backend-foundation
+      - phase-1/**
 
 permissions:
   contents: read
@@ -21,6 +23,7 @@ jobs:
       postgres:
         image: pgvector/pgvector:pg17
         env:
+          INTERNAL_SERVICE_TOKEN_SECRET: ci-only-service-secret-change-me
           POSTGRES_DB: korastay
           POSTGRES_USER: korastay
           POSTGRES_PASSWORD: ci-only-password
@@ -48,6 +51,7 @@ jobs:
       REDIS_URL: redis://127.0.0.1:6379/0
       CELERY_BROKER_URL: redis://127.0.0.1:6379/1
       CELERY_RESULT_BACKEND: redis://127.0.0.1:6379/2
+      INTERNAL_SERVICE_TOKEN_SECRET: ci-only-service-secret-change-me
     steps:
       - name: Check out source
         uses: actions/checkout@v4

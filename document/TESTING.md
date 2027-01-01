@@ -90,6 +90,25 @@ Use at least two synthetic tenants with distinct branding, branches, users, gues
 
 Test adapters independently for valid and malformed outputs, timeouts, rate limits, quota exhaustion, outages, retry bounds, cancellation, usage metadata, model allowlisting and safe fallback. Verify keys never appear in API responses, logs, prompts or errors. Do not claim live-provider tests passed unless actually run.
 
+## Implemented Phase 1 commands
+
+```bash
+cd backend
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py migrate --noinput
+pytest -q
+
+cd ../ai_service
+pytest -q
+
+cd ..
+docker compose config
+docker compose up -d db redis api ai worker
+```
+
+PostgreSQL integration tests create isolated test state through Django test database conventions. Provider tests mock external SDK behavior and do not require real credentials.
+
 ## AI capability evaluation
 
 Maintain synthetic, versioned evaluations for hotel operations answers; room recommendations using real availability; housekeeping prioritization; revenue/occupancy analysis with uncertainty and human authority; tenant-filtered semantic retrieval and citations; audit summaries/reporting with permissions; and tenant-safe automation/refusal of unauthorized requests.
