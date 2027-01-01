@@ -57,6 +57,14 @@ Staff / Admin UI / Authorized Client
 
 The AI service may store its own operational metadata if explicitly designed, but it must not connect directly to production business tables to retrieve or mutate hotel records.
 
+## Phase 1 implementation boundaries
+
+- Django remains the source of truth. `core` owns health, request correlation, cache, task and integration foundations; `tenants` owns the Hotel tenant root and HotelBranding model.
+- Django Ninja is registered once and exposes versioned `/api/v1/` routes with explicit schemas and stable JSON errors.
+- FastAPI remains the independent provider boundary and exposes `/ai/v1/`. It is not granted database credentials or a PostgreSQL network route.
+- Internal Django-to-AI calls use short-lived HS256 JWT credentials with issuer, audience, expiration, correlation ID and verified hotel/branch claims. Key rotation is supported through `INTERNAL_SERVICE_KEYS`.
+- Docker Compose separates the database/cache worker network from an internal API/AI network. The AI service has no Redis, database, Django secret, or PostgreSQL environment variables.
+
 ## 4. Service responsibilities
 
 ### Django core

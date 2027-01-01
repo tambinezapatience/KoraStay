@@ -84,3 +84,9 @@ Define retention, deletion, archival and backup policies before production. Dele
 The logical schema must include tenant-owned records such as TenantBranding (logo object reference, color tokens, typography, assistant name/avatar, welcome message and version); optional BranchBrandingOverride; AIConversation; AIMessage; AIMemory/MemoryItem; AgentRun; ToolExecution; ApprovalRequest; and ModelUsage. All AI records must have tenant ownership and optional branch scope where applicable. Same-tenant relationships must be enforced by database constraints and service validation.
 
 Conversations, messages, memory, vector chunks and embeddings must never be retrievable across tenants. Include tenant and branch identifiers in appropriate indexes and constraints. Every knowledge chunk and embedding carries tenant ownership and applicable branch/visibility scope. Apply verified tenant and branch filters before vector candidate content is exposed to the model; do not rely only on post-filtering.
+
+## Phase 1 implemented schema
+
+The additive `tenants` migration defines `Hotel` as the tenant root and `HotelBranding` as a one-to-one tenant-owned branding record. The branding table stores private object keys rather than image binaries and enforces positive branding versions and six-digit hex color values. Hotel and branding uniqueness constraints are database-backed. No RLS is implemented in Phase 1; full membership and RLS isolation remains Phase 2.
+
+Transactions use `django.db.transaction.atomic()` for hotel plus branding creation and branding updates. Django migrations are additive and must remain reproducible with `makemigrations --check --dry-run`.

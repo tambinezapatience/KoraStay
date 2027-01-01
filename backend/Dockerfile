@@ -5,4 +5,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends build-essential
 COPY backend/requirements.txt /tmp/requirements.txt
 RUN pip install --upgrade pip && pip install -r /tmp/requirements.txt
 COPY backend/ /app/
+RUN useradd --create-home --uid 10001 appuser && chown -R appuser:appuser /app
+USER appuser
 EXPOSE 8000

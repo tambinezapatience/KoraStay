@@ -7,7 +7,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-korastay}
       POSTGRES_USER: ${POSTGRES_USER:-korastay}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
-    # Host access for native development; avoids existing 5432 usage.
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
@@ -24,12 +23,11 @@ services:
       start_period: 10s
     restart: unless-stopped
     networks:
-      - korastay
+      - korastay-backend
 
   redis:
     image: redis:7-alpine
     command: ["redis-server", "--appendonly", "yes"]
-    # Host access for native development; avoids existing 6379 usage.
     ports:
       - "127.0.0.1:6380:6379"
     volumes:
@@ -42,7 +40,7 @@ services:
       start_period: 5s
     restart: unless-stopped
     networks:
-      - korastay
+      - korastay-backend
 
   api:
     build:
@@ -51,12 +49,15 @@ services:
     env_file:
       - .env
     environment:
-      # Use Docker service DNS inside containers, not host-local URLs.
       DATABASE_URL: postgresql://${POSTGRES_USER:-korastay}:${POSTGRES_PASSWORD:-local-development-only}@db:5432/${POSTGRES_DB:-korastay}
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       CELERY_RESULT_BACKEND: redis://redis:6379/2
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,api}
+      AI_SERVICE_URL: http://ai:8001
+      INTERNAL_SERVICE_ISSUER: ${INTERNAL_SERVICE_ISSUER:-korastay-django}
+      INTERNAL_SERVICE_AUDIENCE: ${INTERNAL_SERVICE_AUDIENCE:-korastay-ai}
+      INTERNAL_SERVICE_TOKEN_SECRET: ${INTERNAL_SERVICE_TOKEN_SECRET:-local-development-ai-service-secret-change-me}
     command: >
       sh -c "python manage.py migrate &&
              python manage.py runserver 0.0.0.0:8000"
@@ -81,16 +82,26 @@ services:
       start_period: 30s
     restart: unless-stopped
     networks:
-      - korastay
+      - korastay-backend
+      - korastay-internal
 
   ai:
     build:
       context: .
       dockerfile: ai_service/Dockerfile
-    env_file:
-      - .env
     environment:
-      REDIS_URL: redis://redis:6379/0
+      APP_ENV: ${APP_ENV:-development}
+      AI_SERVICE_REQUIRE_DJANGO: "true"
+      DJANGO_INTERNAL_URL: http://api:8000
+      INTERNAL_SERVICE_ISSUER: ${INTERNAL_SERVICE_ISSUER:-korastay-django}
+      INTERNAL_SERVICE_AUDIENCE: ${INTERNAL_SERVICE_AUDIENCE:-korastay-ai}
+      INTERNAL_SERVICE_TOKEN_SECRET: ${INTERNAL_SERVICE_TOKEN_SECRET:-local-development-ai-service-secret-change-me}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_DEFAULT_MODEL: ${GEMINI_DEFAULT_MODEL:-gemini-2.0-flash}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_DEFAULT_MODEL: ${GROQ_DEFAULT_MODEL:-llama-3.3-70b-versatile}
+      PROVIDER_TIMEOUT_SECONDS: ${PROVIDER_TIMEOUT_SECONDS:-15}
+      PROVIDER_RETRY_LIMIT: ${PROVIDER_RETRY_LIMIT:-2}
     command:
       - uvicorn
       - app.main:app
@@ -104,7 +115,7 @@ services:
     volumes:
       - ./ai_service:/app
     depends_on:
-      redis:
+      api:
         condition: service_healthy
     healthcheck:
       test:
@@ -118,7 +129,7 @@ services:
       start_period: 15s
     restart: unless-stopped
     networks:
-      - korastay
+      - korastay-internal
 
   worker:
     build:
@@ -141,13 +152,17 @@ services:
         condition: service_healthy
     restart: unless-stopped
     networks:
-      - korastay
+      - korastay-backend
 
 volumes:
   postgres_data:
   redis_data:
 
 networks:
-  korastay:
-    name: korastay-network
+  korastay-backend:
+    name: korastay-backend
+    driver: bridge
+    internal: false
+  korastay-internal:
+    name: korastay-internal
     driver: bridge

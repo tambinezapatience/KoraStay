@@ -14,6 +14,8 @@ Python environment; Django and Django Ninja initialization; separate FastAPI AI 
 
 ## Phase 1 — Core architecture and application foundation
 
+**Status: IN PROGRESS**
+
 - Modular Django architecture and clear application boundaries.
 - Django Ninja API versioning, routers, schemas, validation and standardized errors.
 - FastAPI AI service boundaries and authenticated internal communication.
