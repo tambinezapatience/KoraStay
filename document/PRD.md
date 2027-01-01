@@ -59,7 +59,7 @@ Actual roles and permission granularity must be configurable. A role name alone 
 - Tenant-specific document upload and knowledge management.
 - Document processing, chunking, embeddings and hybrid retrieval.
 - Citations for policy and knowledge answers.
-- Gemini as the primary configurable LLM provider.
+- Google Gemini API and Groq as supported model providers behind a provider abstraction.
 - LangGraph supervisor and specialist-agent workflows.
 - MCP tools for controlled business operations and integrations.
 - Human approval for sensitive or externally visible actions.
@@ -122,3 +122,22 @@ A feature is accepted only when:
 - Failure and retry behavior is understood.
 - Documentation and implementation agree.
 - No unverified success claims are made.
+
+## White-label tenant AI requirements (authoritative)
+
+Kora Stay AI is fully white-labeled for every tenant. Each hotel can customize its AI experience with its logo, primary/secondary/accent colors, typography, assistant name, avatar, welcome message and approved tenant-specific instructions. Branch-level branding overrides may be supported. Branding is presentation configuration only and never changes authorization.
+
+Every tenant has isolated conversations, history, memory, knowledge sources, embeddings, guest preferences, operational context, agent runs, tool executions, approvals and AI audit visibility. Branch restrictions apply within each tenant. No tenant may access, search, retrieve or share another tenant's data. Shared infrastructure, orchestration code and model-provider connectivity are allowed; tenant data and AI context are not shared. Every AI request must use verified user, tenant, hotel, branch, role and permission context.
+
+Support both Google Gemini API and Groq (the Groq AI inference provider, not X/Twitter) behind a common provider abstraction. Model selection and fallback are platform-policy controlled. Provider keys remain platform secrets and are never exposed to tenants, prompts, clients or logs. Minimize data sent to providers and review provider data-handling terms and cross-border processing before production.
+
+Required tenant AI capabilities:
+- Hotel operations assistant for authorized room availability, housekeeping, booking and guest questions.
+- Room recommendation agent using capacity, amenities, price and verified availability.
+- Housekeeping coordinator for cleaning priorities, room-status changes and maintenance alerts.
+- Revenue and occupancy agent for tenant-scoped demand analysis and recommendations; pricing changes require human authority.
+- pgvector semantic search over tenant-authorized hotel knowledge, policies, guest preferences and history.
+- Internal workflow agent for authorized audit summaries, reports and request routing.
+- Tenant-safe automation restricted to active membership, branch scope and permissions.
+
+These are requirements, not claims of implemented functionality.
