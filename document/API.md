@@ -83,3 +83,11 @@ The AI service must authenticate requests and preserve user/tenant context acros
 - Use transactions for multi-record business operations.
 - Document retry safety and idempotency behavior.
 - Never return another tenant's data, even in error messages or aggregate reports.
+
+## White-label and AI API requirements
+
+Provide tenant-authorized endpoints for reading/updating branding and managing private logo/avatar assets. Only users with the appropriate tenant branding permission may modify settings. Validate asset type, size and dimensions. Branding responses must never include provider secrets.
+
+AI endpoints must resolve active tenant and branch from authenticated verified membership. A client may request a context switch only among authorized memberships and branches. Conversation creation, messages, history, memory, agent runs, approvals and tool results must all be tenant/branch scoped. Switching tenants must not reuse prior tenant conversation or memory.
+
+Support Gemini and Groq through server-side provider adapters and routing policy. Tenants may select only platform-approved model options; they cannot supply API keys, arbitrary endpoints or unapproved models.
