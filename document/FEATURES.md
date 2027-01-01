@@ -108,3 +108,20 @@ Agents must execute real work only through controlled tools. Sensitive operation
 ## 14. Cross-cutting feature requirements
 
 Every feature must define tenant ownership, permissions, validation, audit behavior, error states, tests, retention implications and documentation updates.
+
+## Fully white-labeled tenant AI
+
+Every hotel tenant receives its own branded AI assistant. Authorized tenant administrators can customize logo, assistant avatar, primary/secondary/accent colors, approved typography, assistant name and welcome message. Optional branch-level overrides may be supported. Branding does not grant permissions or change data isolation.
+
+## Tenant-specific AI capabilities
+
+Each tenant's AI experience is intended to support:
+1. Hotel operations assistant for room availability, housekeeping, bookings and guest needs.
+2. Room recommendation agent using capacity, amenities, price and verified availability.
+3. Housekeeping coordinator for cleaning priorities, room-status changes and maintenance alerts.
+4. Revenue and occupancy agent for tenant-scoped demand analysis and pricing/occupancy recommendations; human authority is required for price changes.
+5. Semantic search using pgvector over tenant-authorized knowledge, policies, guest preferences and historical information.
+6. Internal workflow agent for authorized audit summaries, reports and request routing.
+7. Tenant-safe automation enforcing active membership, branch restrictions and permissions.
+
+Conversations, memory, knowledge, embeddings, guest preferences, operational context, agent runs, tool executions and approvals are tenant-specific. Cross-tenant retrieval/sharing is prohibited. Support Gemini and Groq behind a provider abstraction; provider routing is centrally governed and tenants cannot access provider credentials.
