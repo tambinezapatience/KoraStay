@@ -57,3 +57,11 @@ Use synthetic hotel, employee and guest data only. Do not import production pers
 ## 7. Troubleshooting
 
 Use [DEBUG.md](DEBUG.md) for systematic investigation. Record the exact command, environment, error and reproduction steps. Never paste secrets or real guest information into issue reports.
+
+## Additional AI provider configuration
+
+The environment must support both Gemini and Groq using platform-managed secrets and placeholders only in the environment template. Suggested variables include GEMINI_API_KEY, GEMINI_DEFAULT_MODEL, GROQ_API_KEY and GROQ_DEFAULT_MODEL, plus server-side provider allowlist/routing configuration. Final names and model identifiers must match the implemented SDK versions. Never commit real credentials or expose provider keys to tenant administrators or frontend applications.
+
+## Tenant branding and AI development fixtures
+
+Store tenant branding assets in private S3-compatible storage with tenant-authorized access. Local fixtures should create at least two synthetic tenants with distinct branding, branches, users and AI contexts to verify isolation. Never use real guest data or real tenant documents in local fixtures.
