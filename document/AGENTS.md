@@ -19,7 +19,7 @@ If a required document is missing, report it. Do not invent an approved decision
 - FastAPI is the independently deployable AI service.
 - PostgreSQL is the authoritative database.
 - Redis remains part of the infrastructure for caching and coordination; Celery handles background jobs.
-- Gemini is the primary LLM provider behind a replaceable provider abstraction.
+- Google Gemini API and Groq are supported LLM providers behind a replaceable provider abstraction.
 - LangGraph orchestrates supervisor and specialist agents.
 - MCP is the controlled tool integration boundary.
 - Keep the core a modular monolith unless an approved decision changes this.
@@ -83,3 +83,13 @@ Clearly distinguish:
 - Blocking issues versus optional improvements.
 
 Never fabricate test output, API responses, data or successful actions.
+
+## White-label AI and provider requirements
+
+Kora Stay AI is fully white-labeled for every hotel tenant. Tenant administrators can customize logo, brand colors, typography, assistant name/avatar and welcome message. Each tenant uses its own conversations, memory, knowledge, guest preferences and operational context. Never reuse tenant-specific context across tenants.
+
+Support Google Gemini API and Groq (the Groq inference provider, not X/Twitter) through provider adapters behind a common interface. Keep provider credentials in platform-managed secrets. Routing and model allowlists are centrally governed.
+
+For every AI request and tool call: authenticate the user; verify active tenant/hotel membership; resolve authorized branches; load trusted roles and permissions; retrieve only tenant/branch-authorized data; send only minimum necessary authorized context to an approved provider; re-check authorization at execution; and audit the run, tool, approval and outcome. Isolation applies to conversations, memory, embeddings, guest preferences, operational data, caches, jobs, files and reports. Never trust model-supplied tenant IDs. Agents must not access production business tables directly or bypass user permissions.
+
+Required capabilities: hotel operations assistant, room recommendation agent, housekeeping coordinator, revenue and occupancy agent, pgvector semantic search assistant, internal workflow agent and tenant-safe automation. These remain roadmap requirements until implemented and tested.
