@@ -81,3 +81,15 @@ Create at least two independent synthetic hotels for isolation tests, with disti
 ## 6. Reporting results
 
 Report exact commands, environment and pass/fail/skip counts. Distinguish tests actually executed from tests recommended but not run. Never fabricate green test results.
+
+## White-label and AI isolation tests
+
+Use at least two synthetic tenants with distinct branding, branches, users, guest records, knowledge documents, conversations and memory. Verify branding visibility and permission checks; no cross-tenant conversation or memory access; vector retrieval cannot return another tenant's chunks; guest preferences, reports, tools and audit summaries remain scoped; branch-restricted users cannot access other branches; cache keys, Celery tasks and storage preserve scope; tenant switching does not reuse prior context; provider prompts contain only minimum authorized context; and fallback never sends data to an unapproved provider.
+
+## Gemini and Groq provider tests
+
+Test adapters independently for valid and malformed outputs, timeouts, rate limits, quota exhaustion, outages, retry bounds, cancellation, usage metadata, model allowlisting and safe fallback. Verify keys never appear in API responses, logs, prompts or errors. Do not claim live-provider tests passed unless actually run.
+
+## AI capability evaluation
+
+Maintain synthetic, versioned evaluations for hotel operations answers; room recommendations using real availability; housekeeping prioritization; revenue/occupancy analysis with uncertainty and human authority; tenant-filtered semantic retrieval and citations; audit summaries/reporting with permissions; and tenant-safe automation/refusal of unauthorized requests.
