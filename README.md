@@ -61,7 +61,7 @@ From the repository root:
 ```bash
 docker compose up -d db redis
 cd backend
-python3 -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
@@ -79,7 +79,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-**Important:** Activate `backend/.venv` before running Django locally. Do not rely on operating-system global Python packages. The `dj-database-url` dependency is already declared in `backend/requirements.txt`; installing that file into the active virtual environment supplies the `dj_database_url` import used by Django settings.
+**Important:** The Docker image uses Python 3.13, so use Python 3.13 for a matching host environment. Activate `backend/.venv` before running Django locally. Do not rely on operating-system global Python packages. The `dj-database-url` dependency is already declared in `backend/requirements.txt`; installing that file into the active virtual environment supplies the `dj_database_url` import used by Django settings.
 
 To leave the virtual environment, run `deactivate`.
 
