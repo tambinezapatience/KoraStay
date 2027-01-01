@@ -50,3 +50,11 @@ Record provider, operation, duration, outcome and correlation ID. Redact secrets
 ## 8. Compliance review
 
 Before production, assess provider data processing terms, data residency, cross-border transfers, applicable Rwanda data-protection obligations, retention and user notices. This document is not legal advice or a compliance certification.
+
+## Groq provider
+
+Support Groq as an additional external AI inference provider alongside Google Gemini. This means Groq, the AI inference provider, not X/Twitter. Implement a dedicated adapter using the same internal provider interface as Gemini. Configure platform-managed API credentials, approved model identifiers, timeouts, bounded retries, rate limits, token/context limits, health checks and usage metadata. Validate structured outputs and treat model output as untrusted. Never expose credentials to tenants, prompts, tools, clients or logs.
+
+## Provider routing and tenant data protection
+
+Gemini and Groq are supported providers. Platform administrators control enabled providers and allowed models. Tenant preferences may select only from this allowlist. Before sending data to either provider, enforce tenant/branch authorization, minimize context and redact unnecessary personal data. Fallback must use an approved provider/model compatible with the task and data classification. Review provider terms, retention, regional processing and cross-border transfer obligations before production. Provider logs must not become a cross-tenant content store.
