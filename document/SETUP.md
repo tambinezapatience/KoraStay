@@ -1,67 +1,117 @@
 # Development Setup
 
-## 1. Status
+## 1. Prerequisites
 
-This guide describes the intended development environment. Exact dependency versions, commands and service names must be finalized when Phase 1 implementation is created. Do not assume the application is already implemented.
-
-## 2. Prerequisites
-
-Install and verify:
 - Git.
-- A supported Python 3 version selected and pinned during Phase 1.
-- Docker Engine and Docker Compose plugin.
+- Python 3.13.
+- Docker Engine and the Docker Compose plugin.
 - A code editor with Python support.
 - Access to the Kora Stay GitHub repository.
 
-Optional tools such as PostgreSQL clients and API clients may be used for development.
-
-## 3. Clone the repository
+## 2. Clone and configure
 
 ```bash
 git clone https://github.com/tambinezapatience/KoraStay.git
 cd KoraStay
+cp .env.example .env
 ```
 
-## 4. Expected setup sequence
+Edit `.env` and set local-only values. Never commit real credentials or production secrets.
 
-Once Phase 1 source files exist:
-1. Copy the documented environment template to a local environment file.
-2. Set local-only development values. Never use production secrets.
-3. Build and start services using the committed Docker Compose configuration.
-4. Apply Django migrations.
-5. Create a local development administrator using the documented command.
-6. Run the automated test suite.
-7. Verify core and AI service health endpoints.
-8. Review logs for startup or dependency errors.
+## 3. Install backend dependencies
 
-The exact commands must be added alongside the Phase 1 implementation; this document intentionally does not invent service names or commands before those files exist.
+```bash
+cd backend
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-## 5. Environment configuration
+## 4. Start the local development environment
 
-Expected configuration categories:
-- Django secret key and debug/allowed-host settings.
-- Database URL and credentials.
-- Redis URL.
-- AI service URL and internal authentication.
-- Gemini API key and model identifier.
-- Object storage endpoint, bucket and credentials.
-- Email OAuth configuration when implemented.
-- Logging and telemetry settings.
+From the `backend` directory, run:
 
-Maintain a committed `.env.example` containing placeholders only. Keep real `.env` files out of Git. Validate required configuration at startup and fail safely when missing.
+```bash
+bash ./dev.sh
+```
 
-## 6. Local data and safety
+The script:
+1. Starts only the KoraStay PostgreSQL and Redis Compose services.
+2. Waits until both services pass their health checks.
+3. Loads the repository-root `.env`.
+4. Runs Django system checks and database migrations.
+5. Starts the Django development server at `http://127.0.0.1:8000`.
+
+The script uses the existing Compose volumes. It does not remove data or stop unrelated containers. Keep this process running while developing.
+
+To run Django commands manually instead, first start the dependencies from the repository root:
+
+```bash
+docker compose up -d --wait db redis
+```
+
+Then, from `backend`:
+
+```bash
+source .venv/bin/activate
+set -a
+source ../.env
+set +a
+python manage.py check
+python manage.py migrate
+python manage.py runserver
+```
+
+## 5. Host and container connection addresses
+
+Native Django processes use the host-published ports:
+
+- PostgreSQL: `127.0.0.1:5433`.
+- Redis: `127.0.0.1:6380`.
+
+The committed `.env.example` contains these host URLs. Inside Docker Compose, services must use Docker DNS instead:
+
+- PostgreSQL: `db:5432`.
+- Redis: `redis:6379`.
+
+Do not use host-published ports for service-to-service communication inside the Compose network.
+
+## 6. Verify the environment
+
+From the repository root:
+
+```bash
+docker compose ps
+docker compose port db 5432
+docker compose port redis 6379
+```
+
+From `backend`, with the virtual environment active and `.env` loaded:
+
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py migrate --check
+pytest -q
+```
+
+The API and AI service health endpoints are available when their respective services are running:
+- API: `http://127.0.0.1:8000/api/v1/health/ready`
+- AI service: `http://127.0.0.1:8001/health/ready`
+
+## 7. Local data and safety
 
 Use synthetic hotel, employee and guest data only. Do not import production personal data into local development. Do not commit database volumes, uploaded documents, credentials, tokens, dumps or logs.
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
-Use [DEBUG.md](DEBUG.md) for systematic investigation. Record the exact command, environment, error and reproduction steps. Never paste secrets or real guest information into issue reports.
+Use [DEBUG.md](DEBUG.md) for systematic investigation. A PostgreSQL `connection refused` error on port 5433 means the host cannot reach the database listener. Confirm Docker is running and start the database with `docker compose up -d --wait db redis`. Do not delete volumes or stop unrelated containers as a workaround.
 
-## Additional AI provider configuration
+## 9. AI provider configuration
 
-The environment must support both Gemini and Groq using platform-managed secrets and placeholders only in the environment template. Suggested variables include GEMINI_API_KEY, GEMINI_DEFAULT_MODEL, GROQ_API_KEY and GROQ_DEFAULT_MODEL, plus server-side provider allowlist/routing configuration. Final names and model identifiers must match the implemented SDK versions. Never commit real credentials or expose provider keys to tenant administrators or frontend applications.
+The environment supports both Gemini and Groq through platform-managed secrets and placeholders only in the environment template. Never commit real credentials or expose provider keys to tenant administrators or frontend applications.
 
-## Tenant branding and AI development fixtures
+## 10. Tenant branding and AI development fixtures
 
 Store tenant branding assets in private S3-compatible storage with tenant-authorized access. Local fixtures should create at least two synthetic tenants with distinct branding, branches, users and AI contexts to verify isolation. Never use real guest data or real tenant documents in local fixtures.
