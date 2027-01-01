@@ -69,7 +69,7 @@ The AI service may store its own operational metadata if explicitly designed, bu
 ### FastAPI AI service
 - Exposes authenticated AI interaction endpoints.
 - Coordinates agent workflows with LangGraph.
-- Uses a model-provider abstraction with Gemini as the initial provider.
+- Uses a model-provider abstraction with Gemini and Groq through approved provider adapters.
 - Invokes explicitly registered tools through secure service boundaries.
 - Tracks execution state, approval requests and outcomes.
 - Does not bypass Django authorization.
@@ -123,3 +123,17 @@ Every tenant-owned record carries an explicit tenant relationship. Derive active
 ## 9. Architecture decision process
 
 Document significant decisions, alternatives and consequences. Do not introduce another database, queue, framework, service or AI provider without explaining why it is needed and obtaining project-owner approval.
+
+## White-label, tenant-specific AI architecture (authoritative)
+
+Kora Stay provides a fully white-labeled AI experience to every tenant. Shared code, infrastructure, LangGraph runtime and provider connectivity are permitted; tenant data and AI context are not shared.
+
+Tenant-isolated AI scope includes branding configuration; conversations and history; memory; knowledge documents, chunks and embeddings; guest preferences; operational context; agent runs; tool executions; approvals; and AI audit records. Branch access is enforced within the tenant. AI memory must be tenant-scoped and branch-scoped where applicable.
+
+Support Google Gemini API and Groq (the Groq inference provider, not X/Twitter) through separate adapters behind a common provider interface in FastAPI. Configure approved models, task routing, timeouts, bounded retries, rate limits, usage tracking and provider health. Fallback is permitted only to an approved model compatible with the task and data classification. Provider credentials are platform secrets. Tenant preferences may select only platform-approved options.
+
+Required per-tenant capabilities: hotel operations assistant; room recommendation agent; housekeeping coordinator; revenue and occupancy agent; pgvector semantic search assistant; internal workflow agent; tenant-safe automation. Revenue recommendations do not autonomously change prices.
+
+FastAPI/LangGraph must not directly query or mutate production business tables. Use authenticated tenant-aware Django APIs or approved MCP tools. Revalidate user, tenant, branch, permission and approval policy at every tool execution. Minimize authorized context sent to external providers.
+
+Phase numbering: Phase 0 is setup; Phase 1 is core architecture and application foundation; Phase 2 is identity, authorization, white-label tenant configuration and tenant/branch isolation.
