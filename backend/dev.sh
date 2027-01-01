@@ -32,6 +32,19 @@ echo "Starting KoraStay PostgreSQL and Redis..."
 cd "${REPO_ROOT}"
 docker compose up -d --wait db redis
 
+DB_BINDING="$(docker compose port db 5432)"
+REDIS_BINDING="$(docker compose port redis 6379)"
+if [[ "${DB_BINDING}" != *":5433" ]]; then
+    echo "ERROR: PostgreSQL is not published on host port 5433." >&2
+    echo "Update docker-compose.yml from origin/phase-0/backend-foundation and retry." >&2
+    exit 1
+fi
+if [[ "${REDIS_BINDING}" != *":6380" ]]; then
+    echo "ERROR: Redis is not published on host port 6380." >&2
+    echo "Update docker-compose.yml from origin/phase-0/backend-foundation and retry." >&2
+    exit 1
+fi
+
 echo "Loading local environment..."
 set -a
 # shellcheck disable=SC1091
