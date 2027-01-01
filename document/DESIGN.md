@@ -94,3 +94,9 @@ Never represent an unexecuted suggestion as a completed hotel operation. Make ap
 - Guest-facing portal scope.
 - Supported languages and localization requirements.
 - Accessibility target and formal design review process.
+
+## White-label tenant branding and AI experience
+
+Kora Stay is fully white-labeled at the tenant experience layer. Each hotel can configure its logo, brand colors, typography, assistant name, avatar and welcome message. Branch-level overrides may be supported. Tenant-facing AI should feel like part of the hotel's own product. Branding is presentation data only and cannot change authorization, tenant selection or retrieval scope.
+
+Each tenant has separate conversations, memory, knowledge sources, citations, agent activity and operational context. The UI must show active hotel/branch context and must not expose another tenant's content in search, history, suggestions, notifications or errors. Switching hotels must switch the authorized AI context without carrying prior tenant context into the new tenant. Clearly distinguish recommendations, drafts, pending approvals and completed actions.
