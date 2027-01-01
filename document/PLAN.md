@@ -88,3 +88,34 @@ The phases below preserve the approved baseline roadmap. Detailed sequencing may
 ## 2. Change control
 
 A phase may be split into smaller milestones. Scope additions, technology changes and phase reorderings must be recorded with rationale, impact and approval. Never mark a phase complete based solely on code generation.
+
+## Authoritative phase numbering and revised scope
+
+This section supersedes earlier phase numbering or conflicting scope in this document.
+
+### Phase 0 — Backend setup
+Python environment; Django and Django Ninja initialization; separate FastAPI AI skeleton; PostgreSQL/pgvector; Redis; Celery; Docker Compose; environment/secrets template; initial health checks. Exit: reproducible environment, services and connectivity verified, baseline tests pass, no secrets committed.
+
+### Phase 1 — Core architecture and application foundation
+Modular Django architecture; API versioning/contracts; FastAPI service boundaries and authenticated communication; database/migration conventions; Redis/Celery patterns; logging, correlation IDs, health/readiness and storage abstraction; tenant-scoped white-label branding configuration; common Gemini/Groq provider interfaces and routing contracts. Exit: architecture contracts tested, AI service has no direct business-table access, branding is tenant-scoped and provider interface is defined.
+
+### Phase 2 — Identity, authorization, white-label tenancy and isolation
+Custom user model; authentication/account lifecycle; organizations, hotels, branches and memberships; RBAC; tenant/branch context; PostgreSQL RLS; branding permissions/audit; tenant-scoped AI identity, conversation and memory foundations; tenant-safe cache, jobs, files and internal service context. Exit: deliberate cross-tenant and cross-branch attacks fail across APIs, database, cache, storage, jobs and AI context.
+
+### Phase 3 — Hotel operations
+Rooms, room types/status; guests and preferences; reservations/availability; reception/check-in/check-out; housekeeping/maintenance; manual finance records and audit events.
+
+### Phase 4 — Tenant knowledge and RAG
+Private document ingestion; extraction/versioning/chunking; embeddings and pgvector; tenant/branch-filtered retrieval and citations; prompt-injection defenses.
+
+### Phase 5 — MCP and initial tenant AI agents
+MCP tools; LangGraph supervisor; Gemini/Groq provider routing; tenant-branded conversations; hotel operations, room recommendation and semantic search capabilities; reporting, knowledge, reservation and reception workflows; approvals.
+
+### Phase 6 — Specialist agents
+Housekeeping coordinator; revenue and occupancy agent; internal workflow agent; finance, customer support, email and other approved specialists; cross-agent coordination and approvals.
+
+### Phase 7 — Predictive intelligence
+Occupancy/demand forecasting; revenue insights; housekeeping optimization; pricing and occupancy recommendations with human decision authority.
+
+### Phase 8 — Testing and production readiness
+Full regression, tenant isolation/security assessment, Gemini/Groq reliability and data-handling review, AI evaluation, performance/load, backup/recovery, monitoring, deployment and rollback.
