@@ -1,0 +1,6 @@
+fastapi>=0.128,<1
+uvicorn[standard]>=0.34,<1
+pydantic-settings>=2.7,<3
+redis>=6,<8
+httpx>=0.28,<1
+pytest>=8,<10
