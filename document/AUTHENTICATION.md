@@ -65,3 +65,11 @@ Test:
 - Role escalation attempts.
 - Refresh-token replay and revocation where applicable.
 - AI and MCP attempts to bypass authorization.
+
+## Tenant AI identity and context
+
+Every AI request and tool call must use backend-verified user identity, active tenant/hotel, authorized branch scope, membership status, roles, permissions and correlation ID. The client may request a tenant/branch switch only among verified memberships and branch grants. Never trust tenant, branch or permission claims from an LLM, prompt, retrieved document or untrusted client field.
+
+Conversations, messages, memory, agent runs, tool executions, approvals, knowledge retrieval and AI audit records are tenant-scoped and branch-scoped where applicable. Agents act on behalf of the authenticated user and cannot elevate privileges. Re-check authorization at execution time, including after approval or delay.
+
+Only authorized tenant administrators may change tenant branding. Platform administrators control platform-wide defaults and allowed customization options. Branding changes are audited and cannot alter security policy.
