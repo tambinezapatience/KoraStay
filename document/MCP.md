@@ -82,3 +82,11 @@ Return structured, bounded errors. Distinguish invalid input, unauthenticated, f
 ## 7. Testing
 
 Test unauthorized calls, tenant spoofing, permission changes between proposal and execution, malformed arguments, prompt injection, duplicate calls, retries, approval bypass and audit completeness.
+
+## Tenant-specific AI execution and isolation
+
+Every MCP invocation is scoped to the active tenant and authorized branch. Derive user, tenant, branch, role and permission context from authenticated service identity and verified claims. Never accept model-supplied tenant IDs, branch IDs, user IDs or permissions as authoritative.
+
+Tools must never return cross-tenant records, including in aggregates, errors, snippets or identifiers. Knowledge search applies tenant/branch visibility filters before exposing candidate content. Deferred/background executions revalidate membership and permissions. Conversations, memory, tool history, approvals and audit events remain tenant-scoped.
+
+Branding settings are presentation data only and cannot influence authorization or tool availability. Agent workflows must support Gemini and Groq through provider adapters; MCP authorization remains independent of the selected model provider.
